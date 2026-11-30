@@ -1,2 +1,11 @@
-import Link from 'next/link';
-export default function Page(){return <section className="insight-panel module-status"><span className="eyebrow">SIMULATED TRADING / PLANNED</span><h2>A paper candidate is not a filled order</h2><p>The existing engine offers a hypothetical settlement calculator. This workspace does not yet maintain a paper account, orders or positions.</p><ol><li>Add an isolated paper ledger and cash/risk limits.</li><li>Model partial fills, queue/depth, latency, cancellations and unfilled orders.</li><li>Record fees and verify settlement against independent observations.</li></ol><p>No live account or order adapter is connected. Strategy rules remain unchanged.</p><Link className="secondary" href="/btc">Inspect BTC research</Link></section>}
+import SimulatedTradingWorkspace from '@/components/SimulatedTradingWorkspace';
+
+export default async function Page({ searchParams }: {
+  searchParams: Promise<{ run?: string | string[] }>;
+}) {
+  const { run } = await searchParams;
+  const runId = typeof run === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(run)
+    ? run.toLowerCase() : '';
+
+  return <SimulatedTradingWorkspace key={runId} initialRunId={runId}/>;
+}

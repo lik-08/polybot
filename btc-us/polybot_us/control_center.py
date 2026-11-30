@@ -107,14 +107,71 @@ def replay_dataset(snapshots):
     }
 
 
+def settle_simulation(terms):
+    """Apply the existing counterfactual settlement to trusted candidate terms."""
+    if not isinstance(terms, dict):
+        raise ValueError("Simulation terms are required")
+    numeric_fields = (
+        "entry_ask", "fee_coefficient", "opening_brti_average",
+        "closing_brti_average", "contracts", "slippage_per_contract", "max_paper_stake_usd",
+    )
+    for field in numeric_fields:
+        value = terms.get(field)
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError("Simulation values must be finite numbers")
+    if terms.get("side") not in ("UP", "DOWN"):
+        raise ValueError("Invalid candidate side")
+
+    ask = terms["entry_ask"]
+    coefficient = terms["fee_coefficient"]
+    contracts = terms["contracts"]
+    slippage = terms["slippage_per_contract"]
+    maximum = terms["max_paper_stake_usd"]
+    if (
+        not 0 < ask < 1 or not 0 <= coefficient <= 1
+        or type(contracts) is not int or contracts <= 0
+        or slippage < 0 or maximum <= 0
+        or terms["opening_brti_average"] <= 0 or terms["closing_brti_average"] <= 0
+    ):
+        raise ValueError("Invalid simulation terms")
+
+    fee = contracts * coefficient * ask * (1.0 - ask)
+    # The engine reports a rounded cost. Enforce the cap on the full cost first.
+    if contracts * (ask + slippage) + fee > maximum:
+        return {"stakeLimitExceeded": True}
+    result = engine.settle_paper_position(
+        side=terms["side"],
+        entry_ask=ask,
+        fee_coefficient=coefficient,
+        opening_brti_average=terms["opening_brti_average"],
+        closing_brti_average=terms["closing_brti_average"],
+        contracts=contracts,
+        slippage_per_contract=slippage,
+    )
+    return {
+        "outcome": result["outcome"],
+        "wins": result["wins"],
+        "entryCostUsd": result["entry_cost_usd"],
+        "payoutUsd": result["payout_usd"],
+        "pnlUsd": result["pnl_usd"],
+        "feeUsd": round(fee, 4),
+        "slippageUsd": round(contracts * slippage, 4),
+        "verifiedOutcome": result["verified_outcome"],
+        "ordersEnabled": result["real_orders_enabled"],
+    }
+
+
 if __name__ == "__main__":
     try:
         raw = sys.stdin.buffer.read(512 * 1024 + 1)
         if len(raw) > 512 * 1024:
             raise ValueError("Snapshot exceeds 512 KB")
         payload = json.loads(raw)
-        if isinstance(payload, dict) and payload.get("mode") == "dataset-replay":
+        mode = payload.get("mode") if isinstance(payload, dict) else None
+        if mode == "dataset-replay":
             output = replay_dataset(payload.get("snapshots"))
+        elif mode == "paper-settlement":
+            output = settle_simulation(payload.get("terms"))
         else:
             output = evaluate(payload)
         print(json.dumps(output, allow_nan=False))

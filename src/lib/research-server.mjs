@@ -50,6 +50,7 @@ export function validatePayload(payload) {
 export function evaluatePython(payload, options = {}) {
   const root = options.root || process.cwd();
   const dataset = payload.mode === 'dataset-replay';
+  const settlement = payload.mode === 'paper-settlement';
   const states = ['SKIP', 'NO_EDGE', 'PAPER_CANDIDATE'];
   const python = options.python || process.env.POLYBOT_PYTHON || (process.platform === 'win32'
     ? path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Python', 'Python314', 'python.exe') : 'python3');
@@ -72,9 +73,10 @@ export function evaluatePython(payload, options = {}) {
     child.on('close', code => {
       clearTimeout(timer);
       if (code === 2) {
-        reject(new ResearchError(dataset
+        const message = dataset
           ? 'Use distinct snapshots with a market slug and a capture timestamp with a time zone.'
-          : 'Invalid snapshot or replay timestamp.'));
+          : settlement ? 'Invalid paper settlement inputs.' : 'Invalid snapshot or replay timestamp.';
+        reject(new ResearchError(message));
         return;
       }
       if (code !== 0) { reject(new ResearchError('The local research engine could not finish the assessment.', 503)); return; }
@@ -83,13 +85,24 @@ export function evaluatePython(payload, options = {}) {
         if (dataset) {
           if (result.ordersEnabled !== false || result.rows?.length !== payload.snapshots.length ||
               !result.rows.every(row => states.includes(row.status))) throw Error();
+        } else if (settlement) {
+          if (result.stakeLimitExceeded === true) {
+            reject(new ResearchError('Entry cost including fees and slippage exceeds this candidate’s paper stake limit.'));
+            return;
+          }
+          if (!['UP', 'DOWN'].includes(result.outcome) || typeof result.wins !== 'boolean' ||
+              result.ordersEnabled !== false || result.verifiedOutcome !== false ||
+              !['entryCostUsd', 'payoutUsd', 'pnlUsd', 'feeUsd', 'slippageUsd'].every(key => Number.isFinite(result[key]))) throw Error();
         } else if (!states.includes(result.assessment?.status) || result.assessment.real_orders_enabled !== false) throw Error();
         resolve(result);
       } catch { reject(new ResearchError('Research returned an invalid response.', 503)); }
     });
-    child.stdin.end(JSON.stringify(dataset
-      ? { mode: payload.mode, snapshots: payload.snapshots }
-      : { mode: payload.mode, snapshot: payload.snapshot }));
+    child.stdin.end(JSON.stringify({
+      mode: payload.mode,
+      snapshots: dataset ? payload.snapshots : undefined,
+      terms: settlement ? payload.terms : undefined,
+      snapshot: dataset || settlement ? undefined : payload.snapshot,
+    }));
   });
 }
 
@@ -111,6 +124,24 @@ export async function replaySnapshots(input, options = {}) {
 }
 
 function directory(root) { return path.join(root, '.local', 'research-runs'); }
+
+async function savedRunFiles(root) {
+  try {
+    const files = await readdir(directory(root));
+    return files.filter(name => /^\d{4}-.*[a-f0-9-]{36}\.json$/.test(name));
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+export async function findRun(runId, root = process.cwd()) {
+  const files = await savedRunFiles(root);
+  const filename = files.find(name => name.endsWith('-' + runId + '.json'));
+  if (!filename) return null;
+  const { run } = JSON.parse(await readFile(path.join(directory(root), filename), 'utf8'));
+  return run?.id === runId ? run : null;
+}
 export async function createRun(input, options = {}) {
   const payload = validatePayload(input);
   const result = await evaluatePython(payload, options);
@@ -130,15 +161,12 @@ export async function createRun(input, options = {}) {
 }
 
 export async function listRuns(root = process.cwd()) {
-  let files;
-  try { files = await readdir(directory(root)); }
-  catch (error) { if (error.code === 'ENOENT') return []; throw error; }
-  const latest = files.filter(name => /^\d{4}-.*[a-f0-9-]{36}\.json$/.test(name)).sort().reverse().slice(0, 50);
+  const latest = (await savedRunFiles(root)).sort().reverse().slice(0, 50);
   return Promise.all(latest.map(async name => JSON.parse(await readFile(path.join(directory(root), name), 'utf8')).run));
 }
 
 let activeRuns = 0;
-async function handleResearch(request, run) {
+export async function handleResearch(request, run) {
   try {
     requireLocalRequest(request, true);
     if (activeRuns >= 2) throw new ResearchError('Two assessments are already running. Try again shortly.', 429);
