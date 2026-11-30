@@ -14,9 +14,17 @@ export async function fetchStockData(
   params: URLSearchParams,
   connection: ReturnType<typeof stockDataConnection>,
 ) {
-  const url = new URL('https://data.alpaca.markets' + path);
   params.set('feed', connection.feed);
   params.set('currency', 'USD');
+  return fetchAlpacaData(path, params, connection);
+}
+
+export async function fetchAlpacaData(
+  path: string,
+  params: URLSearchParams,
+  connection: ReturnType<typeof stockDataConnection>,
+) {
+  const url = new URL('https://data.alpaca.markets' + path);
   url.search = params.toString();
   const response = await fetch(url, {
     headers: connection.headers,

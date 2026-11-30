@@ -48,3 +48,24 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+
+.ticker-news {
+  margin-top: 16px;
+  border-top: 1px solid #2c5867;
+  padding-top: 14px;
+}
+.ticker-news ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ticker-news li {
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff16;
+}
+.ticker-news li a {
+  color: #b2eee1;
+}
+.ticker-news li p {
+  margin: 4px 0 0;
+}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AreaSeries, ColorType, createChart } from 'lightweight-charts';
 import { dollars } from '@/lib/demo';
 import type { StockHistory as History, StockHistoryPoint } from '@/lib/market-prices.mjs';
+import TickerNews from './TickerNews';
 
 function HistoryChart({ points }: { points: StockHistoryPoint[] }) {
   const holder = useRef<HTMLDivElement>(null);
@@ -84,5 +85,6 @@ export default function StockHistory({ symbols }: { symbols: string[] }) {
       <p className="micro-note">This comparison describes past prices. It does not estimate future gains or change your contribution plan.</p>
     </>}
     {current && !latest && <p role="status">Alpaca returned no daily closes for this ticker in the requested period.</p>}
+    {symbol && <TickerNews key={symbol} symbol={symbol}/>}
   </section>;
 }
