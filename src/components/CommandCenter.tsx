@@ -15,9 +15,9 @@ export default function CommandCenter({children}: {children: React.ReactNode}){
  return <main className="command-center">
   <aside className="sidebar"><div className="brand">POLYBOT <small>AI AGENT CONTROL CENTER</small></div>
    <nav aria-label="Command modules">{modules.map(([href,name,symbol])=><Link key={href} href={href} className={pathname===href?'active':''} aria-current={pathname===href?'page':undefined}><span className="symbol">{symbol}</span>{name}</Link>)}</nav>
-   <div className="side-note">Local research workspace.<br/>Portfolio records stay separate from BTC research runs. Live orders are disabled.</div>
+   <div className="side-note">Private research workspace.<br/>Portfolio records stay separate from BTC research runs. Live orders are disabled.</div>
   </aside>
-  <section className="workspace"><header className="workspace-top"><div><div className="eyebrow">PERSONAL INTELLIGENCE SYSTEM / LOCAL WORKSPACE</div><h1>{title}</h1></div><span className="demo-tag">LOCAL ONLY · LIVE ORDERS OFF</span></header>
+  <section className="workspace"><header className="workspace-top"><div><div className="eyebrow">PERSONAL INTELLIGENCE SYSTEM</div><h1>{title}</h1></div><span className="demo-tag">PRIVATE WORKSPACE · LIVE ORDERS OFF</span></header>
    <div hidden={pathname!=='/portfolio'}><PortfolioHub onExit={()=>router.push('/')}/></div>
    <div hidden={pathname!=='/btc'}><BtcWorkspace/></div>
    {pathname==='/'&&<><div className="module-overview"><Link href="/portfolio"><strong>Portfolio Research</strong><span>Manual records + reconciliation</span></Link><Link href="/btc"><strong>BTC Analysis</strong><span>Saved snapshots + historical replay</span></Link><Link href="/agents"><strong>Agent Management</strong><span>Research history · orchestration planned</span></Link></div><section className="hero"><div className="eyebrow">3D CITY / SELECT A BUILDING</div>

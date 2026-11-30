@@ -14,7 +14,7 @@ export default function BtcWorkspace() {
   async function assess(event: FormEvent) {
     event.preventDefault();
     const version=inputVersion.current;
-    setBusy(true); setRun(null); setNotice('Assessing saved snapshot locally…');
+    setBusy(true); setRun(null); setNotice('Assessing snapshot…');
     try {
       if(new TextEncoder().encode(raw).length>500*1024)throw Error('Snapshot exceeds 500 KB.');
       const snapshot=JSON.parse(raw, (_key, value) => {
@@ -25,7 +25,7 @@ export default function BtcWorkspace() {
       const data=await response.json();
       if(!response.ok)throw Error(data.error || 'Assessment failed.');
       setRevision(value=>value+1);
-      if(version===inputVersion.current){setRun(data);setNotice('Assessment saved locally. It is not a trade or a verified outcome.');}
+      if(version===inputVersion.current){setRun(data);setNotice('Assessment saved to research history.');}
     } catch(error) { if(version===inputVersion.current)setNotice(error instanceof SyntaxError?'Invalid JSON. Paste the snapshot object, not the connector wrapper.':error instanceof Error?error.message:'Assessment failed.'); }
     finally {setBusy(false);}
   }
@@ -44,7 +44,7 @@ export default function BtcWorkspace() {
       <label>Snapshot JSON<textarea rows={10} spellCheck={false} value={raw} disabled={busy} placeholder={'{"capturedAt":"…","market":{…},"reference":{…},"quotes":{…},"chart":{…},"recentCandles":[…]}'} onChange={event=>{edit();setRaw(event.target.value);}}/></label>
       <label>Evaluation clock<select value={mode} disabled={busy} onChange={event=>{edit();setMode(event.target.value as 'current'|'replay');}}><option value="current">Current time — stale snapshots return SKIP</option><option value="replay">Historical replay — evaluate at capturedAt</option></select></label>
       <p className="mode-explanation">{mode==='replay'?'HISTORICAL REPLAY: uses the snapshot’s recorded time. A paper candidate is a hypothetical historical assessment, never a current signal.':'CURRENT-TIME CHECK: existing freshness checks apply. A saved file usually becomes stale within seconds; it is not a live feed.'}</p>
-      <p className="micro-note">Submitting saves this snapshot and its assessment on this computer. Source labels and timestamps are user-supplied, not independently verified. Do not include credentials or unrelated personal data.</p>
+      <p className="micro-note">Polybot stores the snapshot and its assessment on the server. Source labels and timestamps come from the submitted data. Keep credentials and unrelated personal data out of snapshots.</p>
       <button className="primary" disabled={busy || !raw.trim()}>{busy?'Assessing…':'Assess snapshot'}</button>
       <p role="status" aria-live="polite" className="workspace-notice">{notice}</p>
     </form>
