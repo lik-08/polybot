@@ -58,13 +58,66 @@ def evaluate(payload):
     }
 
 
+def replay_dataset(snapshots):
+    """Replay distinct observations in time order using the single-snapshot evaluator."""
+    if not isinstance(snapshots, list) or not 1 <= len(snapshots) <= 40:
+        raise ValueError("Use 1 to 40 snapshots")
+
+    timeline = {}
+    for snapshot in snapshots:
+        if not isinstance(snapshot, dict):
+            raise ValueError("Each replay item must be a snapshot")
+        market = snapshot.get("market")
+        slug = market.get("slug") if isinstance(market, dict) else None
+        timestamp = snapshot.get("capturedAt")
+        if not isinstance(slug, str) or not slug.strip() or len(slug) > 128:
+            raise ValueError("Each snapshot requires a market slug")
+        if not isinstance(timestamp, str) or len(timestamp) > 64:
+            raise ValueError("Each snapshot requires a captured timestamp")
+        captured = engine._parse_time(timestamp)
+        key = (captured, slug)
+        if key in timeline:
+            raise ValueError("Duplicate market and capture time")
+        timeline[key] = snapshot
+
+    rows = []
+    counts = {"PAPER_CANDIDATE": 0, "NO_EDGE": 0, "SKIP": 0}
+    for captured, slug in sorted(timeline):
+        snapshot = timeline[(captured, slug)]
+        result = evaluate({"mode": "replay", "snapshot": snapshot})
+        assessment = result["assessment"]
+        selected = assessment.get("selected") or {}
+        counts[assessment["status"]] += 1
+        rows.append({
+            "market": slug,
+            "capturedAt": snapshot["capturedAt"],
+            "evaluatedAt": result["evaluatedAt"],
+            "status": assessment["status"],
+            "reason": assessment["reason"][:300],
+            "side": selected.get("side"),
+            "netEdgeEstimate": selected.get("net_edge_per_contract_estimate"),
+        })
+
+    return {
+        "rows": rows,
+        "counts": counts,
+        "engineVersion": result["engineVersion"],
+        "configVersion": result["configVersion"],
+        "ordersEnabled": False,
+    }
+
+
 if __name__ == "__main__":
     try:
         raw = sys.stdin.buffer.read(512 * 1024 + 1)
         if len(raw) > 512 * 1024:
             raise ValueError("Snapshot exceeds 512 KB")
-        output = evaluate(json.loads(raw))
+        payload = json.loads(raw)
+        if isinstance(payload, dict) and payload.get("mode") == "dataset-replay":
+            output = replay_dataset(payload.get("snapshots"))
+        else:
+            output = evaluate(payload)
         print(json.dumps(output, allow_nan=False))
-    except (ValueError, TypeError, RecursionError):
+    except (ValueError, TypeError, OverflowError, RecursionError):
         print(json.dumps({"error": "Invalid snapshot or replay timestamp"}))
         sys.exit(2)

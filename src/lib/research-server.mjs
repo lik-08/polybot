@@ -49,6 +49,8 @@ export function validatePayload(payload) {
 
 export function evaluatePython(payload, options = {}) {
   const root = options.root || process.cwd();
+  const dataset = payload.mode === 'dataset-replay';
+  const states = ['SKIP', 'NO_EDGE', 'PAPER_CANDIDATE'];
   const python = options.python || process.env.POLYBOT_PYTHON || (process.platform === 'win32'
     ? path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Python', 'Python314', 'python.exe') : 'python3');
   return new Promise((resolve, reject) => {
@@ -69,16 +71,43 @@ export function evaluatePython(payload, options = {}) {
     child.stdin.on('error', () => {});
     child.on('close', code => {
       clearTimeout(timer);
-      if (code === 2) { reject(new ResearchError('Invalid snapshot or replay timestamp.')); return; }
+      if (code === 2) {
+        reject(new ResearchError(dataset
+          ? 'Use distinct snapshots with a market slug and a capture timestamp with a time zone.'
+          : 'Invalid snapshot or replay timestamp.'));
+        return;
+      }
       if (code !== 0) { reject(new ResearchError('The local research engine could not finish the assessment.', 503)); return; }
       try {
         const result = JSON.parse(output);
-        if (!['SKIP', 'NO_EDGE', 'PAPER_CANDIDATE'].includes(result.assessment?.status) || result.assessment.real_orders_enabled !== false) throw Error();
+        if (dataset) {
+          if (result.ordersEnabled !== false || result.rows?.length !== payload.snapshots.length ||
+              !result.rows.every(row => states.includes(row.status))) throw Error();
+        } else if (!states.includes(result.assessment?.status) || result.assessment.real_orders_enabled !== false) throw Error();
         resolve(result);
       } catch { reject(new ResearchError('Research returned an invalid response.', 503)); }
     });
-    child.stdin.end(JSON.stringify({mode: payload.mode, snapshot: payload.snapshot}));
+    child.stdin.end(JSON.stringify(dataset
+      ? { mode: payload.mode, snapshots: payload.snapshots }
+      : { mode: payload.mode, snapshot: payload.snapshot }));
   });
+}
+
+export async function replaySnapshots(input, options = {}) {
+  const snapshots = input?.snapshots;
+  if (!Array.isArray(snapshots) || snapshots.length < 1 || snapshots.length > 40 ||
+      snapshots.some(snapshot => !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot))) {
+    throw new ResearchError('Provide an array of 1 to 40 BTC snapshots.');
+  }
+  const payload = { mode: 'dataset-replay', snapshots };
+  if (Buffer.byteLength(JSON.stringify(payload)) > LIMIT) throw new ResearchError('Dataset exceeds 512 KB.', 413);
+  const result = await evaluatePython(payload, options);
+  return {
+    schemaVersion: 1,
+    sourceVerified: false,
+    inputHash: createHash('sha256').update(JSON.stringify(snapshots)).digest('hex'),
+    ...result,
+  };
 }
 
 function directory(root) { return path.join(root, '.local', 'research-runs'); }
@@ -109,15 +138,17 @@ export async function listRuns(root = process.cwd()) {
 }
 
 let activeRuns = 0;
-export async function handleAssessment(request) {
+async function handleResearch(request, run) {
   try {
     requireLocalRequest(request, true);
     if (activeRuns >= 2) throw new ResearchError('Two assessments are already running. Try again shortly.', 429);
     activeRuns++;
-    try { return Response.json(await createRun(await readPayload(request)), {headers: {'Cache-Control': 'no-store'}}); }
+    try { return Response.json(await run(await readPayload(request)), {headers: {'Cache-Control': 'private, no-store'}}); }
     finally { activeRuns--; }
   } catch (error) { return errorResponse(error); }
 }
+export const handleAssessment = request => handleResearch(request, createRun);
+export const handleReplay = request => handleResearch(request, replaySnapshots);
 export function errorResponse(error) {
   if (error instanceof AccessError) return accessResponse(error);
   return Response.json({error: error instanceof ResearchError ? error.message : 'Local research storage is unavailable.'},

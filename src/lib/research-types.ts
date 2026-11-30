@@ -10,3 +10,24 @@ export type ResearchRun = {
     real_orders_enabled: false;
   };
 };
+
+export type ReplayStatus = ResearchRun['assessment']['status'];
+
+export interface ReplayResult {
+  schemaVersion: 1;
+  sourceVerified: false;
+  ordersEnabled: false;
+  inputHash: string;
+  engineVersion: string;
+  configVersion: string;
+  counts: Record<ReplayStatus, number>;
+  rows: Array<{
+    market: string;
+    capturedAt: string;
+    evaluatedAt: string;
+    status: ReplayStatus;
+    reason: string;
+    side: 'UP' | 'DOWN' | null;
+    netEdgeEstimate: number | null;
+  }>;
+}

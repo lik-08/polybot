@@ -69,3 +69,19 @@
 .ticker-news li p {
   margin: 4px 0 0;
 }
+
+.replay-counts {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.replay-counts > div {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr 2ch;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.replay-counts meter {
+  width: 100%;
+}

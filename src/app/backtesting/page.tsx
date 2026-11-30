@@ -1,2 +1,5 @@
-import Link from 'next/link';
-export default function Page(){return <section className="insight-panel module-status"><span className="eyebrow">BACKTESTING / PLANNED</span><h2>From individual snapshots to repeatable experiments</h2><p>The BTC module can replay one saved snapshot at its recorded time. A dataset backtest is not implemented yet.</p><ol><li>Record timestamped BRTI and quote observations.</li><li>Replay an ordered dataset with pinned strategy and configuration versions.</li><li>Measure calibration, fees, fills, drawdown and independently verified outcomes.</li></ol><Link className="secondary" href="/btc">Open snapshot replay</Link></section>}
+import ReplayWorkspace from '@/components/ReplayWorkspace';
+
+export default function Page() {
+  return <ReplayWorkspace/>;
+}
