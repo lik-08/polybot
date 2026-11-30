@@ -1,0 +1,14 @@
+**
+!package.json
+!package-lock.json
+!next.config.ts
+!next-env.d.ts
+!tsconfig.json
+!src/
+!src/**
+!public/
+!public/**
+!btc-us/
+!btc-us/polybot_us/
+!btc-us/polybot_us/*.py
+**/__pycache__/

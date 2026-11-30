@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: polybot-control-center
+    runtime: docker
+    plan: free
+    autoDeployTrigger: "off"
+    envVars:
+      - key: POLYBOT_ACCESS_MODE
+        value: owner
+      - key: POLYBOT_OWNER_USER
+        sync: false
+      - key: POLYBOT_OWNER_PASSWORD_SHA256
+        sync: false
+      - key: ALPACA_API_KEY_ID
+        sync: false
+      - key: ALPACA_API_SECRET_KEY
+        sync: false
+      - key: ALPACA_STOCK_FEED
+        value: iex

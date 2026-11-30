@@ -1,23 +1,30 @@
 'use client';
 import {useState} from 'react';
-import HolographicScene from '@/components/HolographicScene';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import {usePathname, useRouter} from 'next/navigation';
 import PortfolioHub from '@/components/PortfolioHub';
-const modules=['Command Deck','Stock Intel','Portfolio','BTC Terminal','Home Control'];
-export default function CommandCenter(){
- const [module,setModule]=useState(0),[entered,setEntered]=useState(false),[lowGraphics,setLowGraphics]=useState(false);
- const enter=()=>{setEntered(true);setModule(2)};
+import BtcWorkspace from './BtcWorkspace';
+const HolographicScene = dynamic(() => import('./HolographicScene'), {ssr: false});
+const modules=[['/','Command Deck','◈'],['/portfolio','Portfolio Research','▤'],['/agents','Agent Management','◉'],['/btc','BTC Analysis','⌁'],['/backtesting','Backtesting','↺'],['/simulated-trading','Simulated Trading','◇']];
+export default function CommandCenter({children}: {children: React.ReactNode}){
+ const pathname=usePathname(),router=useRouter();
+ const [lowGraphics,setLowGraphics]=useState(false);
+ const enter=()=>router.push('/portfolio');
+ const title=modules.find(([href])=>href===pathname)?.[1] || 'Control Center';
  return <main className="command-center">
-  <aside className="sidebar"><div className="brand">POLYBOT <small>HOLOGRAPHIC COMMAND CENTER</small></div>
-   <nav aria-label="Command modules">{modules.map((name,index)=><button key={name} className={module===index?'active':''} aria-current={module===index?'page':undefined} onClick={()=>{setModule(index);setEntered(index===2)}}><span className="symbol">{['◈','◉','▤','⌁','◇'][index]}</span>{name}</button>)}</nav>
-   <div className="side-note">Private manual portfolio records and a separate synthetic demo. Research, BTC and home integrations remain planned. Trading is disabled.</div>
+  <aside className="sidebar"><div className="brand">POLYBOT <small>AI AGENT CONTROL CENTER</small></div>
+   <nav aria-label="Command modules">{modules.map(([href,name,symbol])=><Link key={href} href={href} className={pathname===href?'active':''} aria-current={pathname===href?'page':undefined}><span className="symbol">{symbol}</span>{name}</Link>)}</nav>
+   <div className="side-note">Local research workspace.<br/>Portfolio records stay separate from BTC research runs. Live orders are disabled.</div>
   </aside>
-  <section className="workspace"><header className="workspace-top"><div><div className="eyebrow">PERSONAL INTELLIGENCE SYSTEM / LOCAL WORKSPACE</div><h1>{entered?'Portfolio Analysis':'Your universe. One command center.'}</h1></div><span className="demo-tag">LOCAL WORKSPACE · LIVE FEED OFF</span></header>
-   <div hidden={!entered}><PortfolioHub onExit={()=>{setEntered(false);setModule(0)}}/></div>
-   {!entered&&<><section className="hero"><div className="eyebrow">3D CITY / SELECT A BUILDING</div>
-    {module!==0&&<p className="module-notice">{modules[module]} is a planned integration. No account or live feed is connected. Explore the city or open your portfolio.</p>}
+  <section className="workspace"><header className="workspace-top"><div><div className="eyebrow">PERSONAL INTELLIGENCE SYSTEM / LOCAL WORKSPACE</div><h1>{title}</h1></div><span className="demo-tag">LOCAL ONLY · LIVE ORDERS OFF</span></header>
+   <div hidden={pathname!=='/portfolio'}><PortfolioHub onExit={()=>router.push('/')}/></div>
+   <div hidden={pathname!=='/btc'}><BtcWorkspace/></div>
+   {pathname==='/'&&<><div className="module-overview"><Link href="/portfolio"><strong>Portfolio Research</strong><span>Manual records + reconciliation</span></Link><Link href="/btc"><strong>BTC Analysis</strong><span>Saved snapshots + historical replay</span></Link><Link href="/agents"><strong>Agent Management</strong><span>Research history · orchestration planned</span></Link></div><section className="hero"><div className="eyebrow">3D CITY / SELECT A BUILDING</div>
     {!lowGraphics?<HolographicScene onEnter={enter}/>:<div className="low-detail">Low-graphics mode enabled. Open the portfolio room from the button below.</div>}
     <div className="hero-controls"><button className="primary" onClick={enter}>Enter portfolio room</button><button className="secondary" onClick={()=>setLowGraphics(value=>!value)}>{lowGraphics?'Enable 3D city':'Low-graphics mode'}</button></div>
-   </section><div className="tiles"><div><span>01</span><strong>Holographic navigation</strong><p>3D city and immersive portfolio surfaces</p></div><div><span>02</span><strong>Private portfolio ledger</strong><p>Exact shares, cash events and dated manual prices</p></div><div><span>03</span><strong>Explicit data provenance</strong><p>Manual records and synthetic demo stay separate</p></div></div></>}
+   </section><div className="tiles"><div><span>01</span><strong>Existing work, connected</strong><p>Original portfolio modes and BTC research engine preserved.</p></div><div><span>02</span><strong>Evidence before action</strong><p>Every saved assessment records its input, clock and strategy version.</p></div><div><span>03</span><strong>One workspace, five modules</strong><p>Backtesting and simulated execution have dedicated, clearly scoped workspaces.</p></div></div></>}
+   {children}
   </section>
  </main>;
 }

@@ -1,0 +1,189 @@
+{
+  "capturedAt": "2026-11-07T20:34:00Z",
+  "market": {
+    "slug": "cpc-btc-updown-15m-2026-11-07-2030z",
+    "event": "btc-updown-15m-2026-11-07-2030z",
+    "windowStart": "2026-11-07T20:30:00Z",
+    "windowEnd": "2026-11-07T20:45:00Z",
+    "priceToBeat": 75000,
+    "feeCoefficient": 0.095
+  },
+  "reference": {
+    "source": "Polymarket US BRTI",
+    "observedAt": "2026-11-07T20:34:00Z",
+    "price": 75090
+  },
+  "quotes": {
+    "bookState": "open",
+    "bookAgeSeconds": 1,
+    "upBuy": 0.62,
+    "upSell": 0.6,
+    "downBuy": 0.4,
+    "downSell": 0.38
+  },
+  "chart": {
+    "source": "brti",
+    "interval": "1M"
+  },
+  "recentCandles": [
+    {
+      "time": 1794081780,
+      "close": 75000.0,
+      "tickCount": 60
+    },
+    {
+      "time": 1794081840,
+      "close": 75008.44217687238,
+      "tickCount": 60
+    },
+    {
+      "time": 1794081900,
+      "close": 75013.85449729988,
+      "tickCount": 60
+    },
+    {
+      "time": 1794081960,
+      "close": 75014.63209366649,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082020,
+      "close": 75011.34988150156,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082080,
+      "close": 75006.4921677231,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082140,
+      "close": 75003.28424227587,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082200,
+      "close": 75004.17547387375,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082260,
+      "close": 75009.68733362127,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082320,
+      "close": 75018.16813900485,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082380,
+      "close": 75026.56986598719,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082440,
+      "close": 75031.88168233878,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082500,
+      "close": 75032.54598908089,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082560,
+      "close": 75029.1909836235,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082620,
+      "close": 75024.33520870747,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082680,
+      "close": 75021.20304240029,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082740,
+      "close": 75022.20822270849,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082800,
+      "close": 75027.81862887763,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082860,
+      "close": 75036.33623047221,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082920,
+      "close": 75044.69569762197,
+      "tickCount": 60
+    },
+    {
+      "time": 1794082980,
+      "close": 75049.90607355695,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083040,
+      "close": 75050.45746831143,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083100,
+      "close": 75047.03118356745,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083160,
+      "close": 75042.17928582816,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083220,
+      "close": 75039.12432966419,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083280,
+      "close": 75040.24373994532,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083340,
+      "close": 75045.95167177594,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083400,
+      "close": 75054.50422687807,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083460,
+      "close": 75062.81963620069,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083520,
+      "close": 75067.92766405836,
+      "tickCount": 60
+    },
+    {
+      "time": 1794083580,
+      "close": 75068.36655638536,
+      "tickCount": 60
+    }
+  ],
+  "dataCheck": {
+    "state": "READY"
+  },
+  "errors": []
+}
