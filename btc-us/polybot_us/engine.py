@@ -110,7 +110,9 @@ def assess_snapshot(snapshot: dict[str, Any], *, now: datetime | None = None) ->
         reference_age = (now - observed).total_seconds()
         if not 0 <= reference_age <= MAX_REFERENCE_AGE:
             return _skip("BRTI reference price is stale", reference_age_seconds=reference_age)
-        if str(quotes.get("bookState", "")).lower() not in ("open", "live", "active", "trading"):
+        # The BTC Terminal sends the exchange-style enum in real snapshots.
+        book_state = str(quotes.get("bookState", "")).casefold()
+        if book_state not in {"market_state_open", "open", "live", "active", "trading"}:
             return _skip("order book is not confirmed open")
         if quotes.get("bookAgeSeconds") is None:
             return _skip("order book age is unknown")

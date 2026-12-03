@@ -37,6 +37,31 @@ class EngineTests(unittest.TestCase):
         self.assertFalse(result["real_orders_enabled"])
         self.assertGreater(result["selected"]["net_edge_per_contract_estimate"], 0.04)
 
+    def test_terminal_open_enum_is_accepted(self):
+        data = sample()
+        data["quotes"]["bookState"] = "MARKET_STATE_OPEN"
+        data["dataCheck"]["state"] = "MONITOR"
+        result = assess_snapshot(data, now=NOW)
+        self.assertEqual(result["status"], "PAPER_CANDIDATE")
+        self.assertFalse(result["real_orders_enabled"])
+
+    def test_terminal_open_enum_with_stale_book_still_skips(self):
+        data = sample()
+        data["quotes"].update(bookState="MARKET_STATE_OPEN", bookAgeSeconds=22.083)
+        result = assess_snapshot(data, now=NOW)
+        self.assertEqual(result["status"], "SKIP")
+        self.assertEqual(result["reason"], "order book is stale")
+        self.assertFalse(result["real_orders_enabled"])
+
+    def test_terminal_closed_and_unknown_enums_still_skip(self):
+        for state in ("MARKET_STATE_CLOSED", "MARKET_STATE_UNKNOWN", "", None):
+            with self.subTest(state=state):
+                data = sample()
+                data["quotes"]["bookState"] = state
+                result = assess_snapshot(data, now=NOW)
+                self.assertEqual(result["reason"], "order book is not confirmed open")
+                self.assertFalse(result["real_orders_enabled"])
+
     def test_missing_quotes_fail_closed(self):
         data = sample()
         data["quotes"]["upBuy"] = None
