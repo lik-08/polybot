@@ -3,6 +3,7 @@ import {useRef, useState, type FormEvent} from 'react';
 import fixture from '@/lib/btc-demo.json';
 import type {ResearchRun} from '@/lib/research-types';
 import RunHistory, {RunDetails} from './RunHistory';
+import BtcChart from './BtcChart';
 
 export default function BtcWorkspace() {
   const [raw,setRaw]=useState(''),[sourceLabel,setSourceLabel]=useState('Manual snapshot');
@@ -31,6 +32,7 @@ export default function BtcWorkspace() {
   }
   return <div className="research-workspace">
     <div className="research-intro"><span className="eyebrow">BTC / POLYMARKET US</span><h2>Inspect the evidence. Replay the decision.</h2><p>Assess a saved terminal snapshot with the existing research engine. No market feed, account or execution service is connected.</p></div>
+    <BtcChart raw={raw} sourceLabel={sourceLabel}/>
     <form onSubmit={assess} className="insight-panel research-form">
       <div className="research-form-top"><h3>Saved snapshot</h3><button className="secondary" type="button" disabled={busy} onClick={()=>{edit();setRaw(JSON.stringify(fixture,null,2));setSourceLabel('Synthetic demo fixture');setMode('replay');}}>Load synthetic example</button></div>
       <label>Source label<input required maxLength={120} value={sourceLabel} disabled={busy} onChange={event=>{edit();setSourceLabel(event.target.value);}}/></label>

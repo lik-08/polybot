@@ -47,3 +47,24 @@ test('time stop restores exposure even without a pullback',()=>{
  assert.equal(harvest.fills[2].date,'2026-01-07');
  assert.equal(harvest.equity[2].cash,0);
 });
+
+test('rejects impossible calendar dates without rolling them into the next month',()=>{
+ const invalid=session('2026-02-30',100,105);
+ assert.throws(()=>compareEquityStrategies([invalid,session('2026-03-02',100,105)]));
+ assert.doesNotThrow(()=>compareEquityStrategies([
+  session('2028-02-29',100,105),session('2028-03-01',100,105)
+ ]));
+});
+test('appending a session never rewrites earlier close-marked equity or fills',()=>{
+ const rows=[
+  session('2026-01-05',100,100),
+  {...session('2026-01-06',100,110),lateFill:102},
+  session('2026-01-07',100,101),
+ ];
+ const short=compareEquityStrategies(rows.slice(0,2),{costBps:10});
+ const long=compareEquityStrategies(rows,{costBps:10});
+ for(const [index,run] of short.results.entries()){
+  assert.deepEqual(run.equity,long.results[index].equity.slice(0,2),run.strategy);
+  assert.deepEqual(run.fills,long.results[index].fills.filter(f=>f.date<='2026-01-06'),run.strategy);
+ }
+});

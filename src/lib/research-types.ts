@@ -6,7 +6,7 @@ export type ResearchRun = {
   engineVersion: string; configVersion: string; ordersEnabled: false;
   assessment: {
     status: 'SKIP' | 'NO_EDGE' | 'PAPER_CANDIDATE'; reason: string;
-    selected?: {side: string; net_edge_per_contract_estimate: number} | null;
+    selected?: {side: string; ask?: number; net_edge_per_contract_estimate: number} | null;
     real_orders_enabled: false;
   };
 };

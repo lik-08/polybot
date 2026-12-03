@@ -6,9 +6,14 @@ export function compareEquityStrategies(sessions, options = {}) {
       ![rally,pullback,trim].every(x => Number.isFinite(x) && x > 0 && x < 1) ||
       !Number.isInteger(maxWait) || maxWait < 1) throw new Error('Invalid research inputs');
   const fields = ['openSignal','morningFill','lateSignal','lateFill','close'];
+  const isSessionDate = (value) => {
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const day = new Date(value + 'T00:00:00Z');
+    return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value;
+  };
   for (let i=0;i<sessions.length;i++) {
     const s=sessions[i];
-    if (!s || typeof s.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date) ||
+    if (!s || !isSessionDate(s.date) ||
       (i && s.date <= sessions[i-1].date) || !fields.every(k=>Number.isFinite(s[k]) && s[k]>0))
       throw new Error('Require ordered, complete, positive session observations');
   }
@@ -37,8 +42,9 @@ export function compareEquityStrategies(sessions, options = {}) {
         (s.openSignal<=sale.price*(1-pullback) || i-sale.index>=maxWait)){
         buy(s,s.morningFill);sale=null;
       }
-      if(strategy==='overnight' && i<sessions.length-1) sell(s,s.lateFill,1);
-      if(strategy==='harvest' && !sale && i<sessions.length-1 &&
+      // A data cutoff must not change the strategy's actions on that day.
+      if(strategy==='overnight') sell(s,s.lateFill,1);
+      if(strategy==='harvest' && !sale &&
         s.lateSignal/s.openSignal-1>=rally){
         sell(s,s.lateFill,trim);sale={price:s.lateFill,index:i};
       }
