@@ -45,8 +45,13 @@ export function RunDetails({run}: {run: ResearchRun}) {
   const price = candidate ? displayAsk(candidate) : 'Unavailable';
   const fee = candidate?.estimated_fee_per_contract_usd;
   const slippage = candidate?.assumed_slippage_per_contract_usd;
-  const breakEven = candidate && validAsk(candidate) && fraction(ask) && fraction(fee) && fraction(slippage)
-    ? ((ask + fee + slippage) * 100).toFixed(1) + '%'
+  const cost = candidate && validAsk(candidate) && fraction(ask) && fraction(fee) && fraction(slippage)
+    ? ask + fee + slippage
+    : null;
+  const breakEven = cost === null ? 'Unavailable' : (cost * 100).toFixed(1) + '%';
+  const seconds = assessment.remaining_seconds;
+  const timeLeft = typeof seconds === 'number' && Number.isSafeInteger(seconds) && seconds >= 0
+    ? Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     : 'Unavailable';
   const edge = candidate?.net_edge_per_contract_estimate;
   const edgeLabel = typeof edge === 'number' && Number.isFinite(edge) ? '$' + edge.toFixed(4) : 'Unavailable';
@@ -60,6 +65,8 @@ export function RunDetails({run}: {run: ResearchRun}) {
       <dl className="run-facts">
         <div><dt>Hypothetical side</dt><dd>{candidate.side}</dd></div>
         <div><dt>Snapshot ask per contract</dt><dd>{price}</dd></div>
+        <div><dt>Modeled cost for 1 paper contract</dt><dd>{cost === null ? 'Unavailable' : '$' + cost.toFixed(4)}</dd></div>
+        <div><dt>Time left at evaluation</dt><dd>{timeLeft}</dd></div>
         <div><dt>Break-even win rate after modeled costs</dt><dd>{breakEven}</dd></div>
         <div><dt>Estimated edge after modeled costs</dt><dd>{edgeLabel}</dd></div>
         <div><dt>Snapshot captured at</dt><dd>{run.capturedAt || 'Unknown'}</dd></div>

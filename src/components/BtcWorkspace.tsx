@@ -1,5 +1,5 @@
 'use client';
-import {useRef, useState, type FormEvent} from 'react';
+import {useId, useRef, useState, type FormEvent} from 'react';
 import fixture from '@/lib/btc-demo.json';
 import type {ResearchRun} from '@/lib/research-types';
 import RunHistory, {RunDetails} from './RunHistory';
@@ -11,6 +11,7 @@ export default function BtcWorkspace() {
   const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[run,setRun]=useState<ResearchRun|null>(null);
   const [revision,setRevision]=useState(0);
   const inputVersion=useRef(0);
+  const snapshotFieldId=useId();
   function edit() { inputVersion.current++; setRun(null); setNotice(''); }
   async function assess(event: FormEvent) {
     event.preventDefault();
@@ -43,7 +44,7 @@ export default function BtcWorkspace() {
         try{const text=await file.text();if(version===inputVersion.current){setRaw(text);setSourceLabel('Imported snapshot');setMode('current');}}
         catch{setNotice('Unable to read this file.');}
       }}/></label>
-      <label>Snapshot JSON<textarea rows={10} spellCheck={false} value={raw} disabled={busy} placeholder={'{"capturedAt":"…","market":{…},"reference":{…},"quotes":{…},"chart":{…},"recentCandles":[…]}'} onChange={event=>{edit();setRaw(event.target.value);}}/></label>
+      <label htmlFor={snapshotFieldId}>Snapshot JSON</label><textarea id={snapshotFieldId} className="snapshot-json-field" rows={10} spellCheck={false} value={raw} disabled={busy} placeholder={'{"capturedAt":"…","market":{…},"reference":{…},"quotes":{…},"chart":{…},"recentCandles":[…]}'} onChange={event=>{edit();setRaw(event.target.value);}}/>
       <label>Evaluation clock<select value={mode} disabled={busy} onChange={event=>{edit();setMode(event.target.value as 'current'|'replay');}}><option value="current">Current time — stale snapshots return SKIP</option><option value="replay">Historical replay — evaluate at capturedAt</option></select></label>
       <p className="mode-explanation">{mode==='replay'?'HISTORICAL REPLAY: uses the snapshot’s recorded time. A paper candidate is a hypothetical historical assessment, never a current signal.':'CURRENT-TIME CHECK: existing freshness checks apply. A saved file usually becomes stale within seconds; it is not a live feed.'}</p>
       <p className="micro-note">Polybot stores the snapshot and its assessment on the server. Source labels and timestamps come from the submitted data. Keep credentials and unrelated personal data out of snapshots.</p>

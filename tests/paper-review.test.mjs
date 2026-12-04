@@ -51,11 +51,14 @@ test('shows distinct quoted prices, model estimates and after-cost break-even', 
   const down = {...candidate, side: 'DOWN', ask: 0.42, robust_probability_estimate: 0.28};
   const record = run('PAPER_CANDIDATE', up);
   record.assessment.proposals = [up, down];
+  record.assessment.remaining_seconds = 241;
   const html = render(record);
   assert.match(html,/Market ask: \$0\.4200/);
   assert.match(html,/Conservative model estimate: 68\.0%/);
   assert.match(html,/Conservative model estimate: 28\.0%/);
   assert.match(html,/Break-even win rate after modeled costs<\/dt><dd>64\.0%/);
+  assert.match(html,/Modeled cost for 1 paper contract<\/dt><dd>\$0\.6400/);
+  assert.match(html,/Time left at evaluation<\/dt><dd>4:01/);
   assert.match(html,/may not add up to 100%/);
   const skip = render({...record, assessment:{...record.assessment,status:'SKIP'}});
   assert.doesNotMatch(skip,/Accept for paper simulation|Conservative model estimate/);

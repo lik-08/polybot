@@ -85,3 +85,5 @@
 .replay-counts meter {
   width: 100%;
 }
+
+.research-form label:has(+.snapshot-json-field){margin-bottom:8px}

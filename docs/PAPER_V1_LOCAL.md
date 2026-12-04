@@ -23,3 +23,15 @@ node scripts/paper-v1-smoke.mjs --disposable
 ```
 
 It starts a loopback-only server and verifies replay, stale input rejection, cross-origin rejection, a retry-safe paper settlement, and persistence across restart. It writes synthetic records under `.local/`; leave the files in the disposable copy, never use the smoke check against your own history, and do not share real exports.
+
+## Repeat the desktop and phone-width browser check
+
+On Linux, use a fresh disposable checkout and keep the browser-only tools outside the project. These are not runtime dependencies. After `npm ci` and `npm run build`:
+
+```bash
+QA_TOOLS="$(mktemp -d)"
+npm install --prefix "$QA_TOOLS" --no-save --no-package-lock playwright-core@1.65.2 @sparticuz/chromium@158.0.0
+POLYBOT_BROWSER_QA_DEPS="$QA_TOOLS" node scripts/paper-ui-smoke.mjs --disposable
+```
+
+The browser test checks keyboard/pointer/touch chart controls, invalid JSON, fixture and file import, paper candidate and Pass, a stale rejection, review from history, settlement, report export, reload persistence, and page width at 1366 px and 390 px. It is a Chromium layout/interaction check, not native Windows or iOS Safari verification. Use a different fresh checkout for the API smoke check because both write synthetic local records.

@@ -15,6 +15,7 @@ export type ResearchRun = {
     status: 'SKIP' | 'NO_EDGE' | 'PAPER_CANDIDATE'; reason: string;
     selected?: PaperQuote | null;
     proposals?: PaperQuote[];
+    remaining_seconds?: number;
     real_orders_enabled: false;
   };
 };
