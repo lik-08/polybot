@@ -27,7 +27,8 @@ test('paper candidate shows historical ask and only a simulation action', () => 
   assert.match(html,/HISTORICAL REPLAY/);
   assert.match(html,/\$0\.6100/);
   assert.match(html,/not a current price/);
-  assert.match(html,/Simulate settlement/);
+  assert.match(html,/Accept for paper simulation/);
+  assert.match(html,/Pass/);
   assert.doesNotMatch(html,/Accept trade|Place order/);
 });
 test('skip and no-edge runs do not expose a candidate action or price', () => {
@@ -35,11 +36,27 @@ test('skip and no-edge runs do not expose a candidate action or price', () => {
     const html=render(run(status,candidate));
     assert.match(html,status==='SKIP'?/Data check failed/:/No trade/);
     assert.match(html,/Fixture reason/);
-    assert.doesNotMatch(html,/Simulate settlement|Snapshot ask per contract/);
+    assert.doesNotMatch(html,/Accept for paper simulation|Snapshot ask per contract/);
   }
 });
 test('missing or invalid price is never invented', () => {
   const html=render(run('PAPER_CANDIDATE',{...candidate,ask: 1.4}));
   assert.match(html,/Unavailable/);
   assert.doesNotMatch(html,/\$1\.4000/);
+});
+
+test('shows distinct quoted prices, model estimates and after-cost break-even', () => {
+  const up = {...candidate, robust_probability_estimate: 0.68,
+    estimated_fee_per_contract_usd: 0.02, assumed_slippage_per_contract_usd: 0.01};
+  const down = {...candidate, side: 'DOWN', ask: 0.42, robust_probability_estimate: 0.28};
+  const record = run('PAPER_CANDIDATE', up);
+  record.assessment.proposals = [up, down];
+  const html = render(record);
+  assert.match(html,/Market ask: \$0\.4200/);
+  assert.match(html,/Conservative model estimate: 68\.0%/);
+  assert.match(html,/Conservative model estimate: 28\.0%/);
+  assert.match(html,/Break-even win rate after modeled costs<\/dt><dd>64\.0%/);
+  assert.match(html,/may not add up to 100%/);
+  const skip = render({...record, assessment:{...record.assessment,status:'SKIP'}});
+  assert.doesNotMatch(skip,/Accept for paper simulation|Conservative model estimate/);
 });
