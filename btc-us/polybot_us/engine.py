@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from statistics import stdev
 from typing import Any
 
+BRTI_SOURCES = ("Polymarket US BRTI", "CF Benchmarks BRTI")
 MAX_REFERENCE_AGE = 10.0
 MAX_BOOK_AGE = 10.0
 MAX_SNAPSHOT_AGE = 15.0
@@ -104,7 +105,7 @@ def assess_snapshot(snapshot: dict[str, Any], *, now: datetime | None = None) ->
             return _skip("upstream terminal reported unreliable data")
         if snapshot.get("errors"):
             return _skip("upstream terminal reported data-fetch errors")
-        if reference.get("source") != "Polymarket US BRTI" or chart.get("source") != "brti":
+        if reference.get("source") not in BRTI_SOURCES or chart.get("source") != "brti":
             return _skip("official BRTI reference required; Coinbase is context only")
         observed = _parse_time(reference["observedAt"])
         reference_age = (now - observed).total_seconds()

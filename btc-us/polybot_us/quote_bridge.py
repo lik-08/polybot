@@ -14,7 +14,7 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .alert_robot import LIMIT, read_snapshot
-from .engine import MAX_BOOK_AGE, MAX_REFERENCE_AGE, _parse_time
+from .engine import BRTI_SOURCES, MAX_BOOK_AGE, MAX_REFERENCE_AGE, _parse_time
 
 HOST = "https://gateway.polymarket.us"
 
@@ -89,7 +89,7 @@ def combine(reference_input, market_response, book_response, now):
         raise ValueError("exchange quote stale or future")
     ref = reference_input["reference"]
     chart = reference_input["chart"]
-    if ref["source"] != "Polymarket US BRTI" or chart["source"] != "brti" or chart["interval"] != "1M":
+    if ref["source"] not in BRTI_SOURCES or chart["source"] != "brti" or chart["interval"] != "1M":
         raise ValueError("BRTI input missing or incorrect")
     if not 0 <= (now - _parse_time(ref["observedAt"])).total_seconds() <= MAX_REFERENCE_AGE:
         raise ValueError("BRTI input stale or future")

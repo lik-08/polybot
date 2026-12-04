@@ -27,3 +27,15 @@ python -m polybot_us.alert_delivery --state alerts.sqlite
 ```
 
 Without `--once`, the bridge refreshes every five seconds. Use it only where continuous feed access is authorized. The robot emits no order; the delivery command reads unexpired paper alerts from the local outbox and is not a phone push. It makes no claim about handset receipt or delivery latency. Do not use a ChatGPT daily check as a proxy for a real-time service. Verify phone receipt with synthetic alerts before delivering anything time-sensitive, and keep paper and future trade workflows separate.
+
+### Optional licensed continuous BRTI input
+
+The CF Benchmarks WebSocket adapter is prepared. It is not active without entitlement to the BRTI value stream. See the [official v4 connection and authentication guide](https://docs.cfbenchmarks.com/api/websocket/intro/). The reader expects `POLYBOT_CFB_USER` and `POLYBOT_CFB_KEY` from a local secret store or securely provisioned environment; never paste credentials in chat or into a file tracked by Git.
+
+With authorized credentials and optional `websockets==16.0` installed into a dedicated Python environment, run:
+
+```text
+python -m polybot_us.brti_feed --output /private/brti.json
+```
+
+Point `quote_bridge --reference` at that file. This uses genuine per-second BRTI ticks, deduplicates seconds, requires at least 21 contiguous sufficiently complete minute bars at start, and invalidates output when the stream is stale or disconnects. Warm-up takes at least 21 minutes without a historical seed. No republished benchmark data or credentials are included. Production access, feed uptime, and actual end-to-phone notification timing have not been verified. The current outbound reader remains local; an approved private phone channel and a confirmation on the handset are required for a delivery test.
