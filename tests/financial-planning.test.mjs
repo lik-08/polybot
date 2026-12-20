@@ -16,3 +16,8 @@ test('missing income rejected',()=>assert.throws(()=>run({income:null}),TypeErro
 test('negative expenses rejected',()=>assert.throws(()=>run({expenses:-1}),TypeError));
 test('cash shortfall flagged',()=>assert.equal(run({car:900000}).liquidityWarning,true));
 test('surplus reconciles with reserve and allocations',()=>{const r=run({income:300000});assert.equal(r.reserve+r.save+r.invest+r.extra,r.surplus);});
+test('exact cents survive large intermediate cancellation',()=>{const m=Number.MAX_SAFE_INTEGER;const r=run({cash:m,portfolio:0,income:2,expenses:0,cashTarget:2,investTarget:0,buffer:0,months:1,car:m});assert.equal(r.cash,2);});
+test('unsafe final amount is rejected',()=>assert.throws(()=>run({cash:Number.MAX_SAFE_INTEGER}),RangeError));
+test('positive ending cash does not establish upfront affordability',()=>{const r=run({car:400000});assert.equal(r.liquidityWarning,false);assert.equal(r.upfrontLiquidityWarning,true);});
+test('upfront warning excludes unreceived refund and credit',()=>assert.equal(run({car:400000,receivedRefund:200000,earlyPayAvailable:500000}).upfrontLiquidityWarning,true));
+test('purchase exactly equal to starting cash is not a shortfall',()=>assert.equal(run({car:300000}).upfrontLiquidityWarning,false));
