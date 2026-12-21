@@ -1,3 +1,11 @@
+# Control Center review — December 21, 2026
+
+The Command Deck now shows the last saved Quant workstation checkpoint on request. Its live process status remains unknown and orders stay disabled. The 3D city is optional. The existing portfolio, cash flow scenario, research and simulation paths are unchanged.
+
+The reader is off by default. A trusted desktop session needs explicit `POLYBOT_ACCESS_MODE=local`, absolute local `POLYBOT_DESK_ROOT` and `POLYBOT_DESK_PYTHON`, and the separately installed read-only `polybot_us.desk_readonly` module. Keep these settings outside Git. Owner mode and hosted deployments must leave the reader off. The same-origin POST accepts no parameters or body. It only reads a paper-only summary, with a five-second timeout and a 16 KiB limit. Receipt time must be within 60 seconds of the server clock. Recorded time can be older.
+
+Local checks on the review source passed with fictional inputs. The 10 checkpoint tests are included in 109 passing application tests, with none skipped. ESLint and the production build passed. The built app rejected invalid requests, withheld stale and timed-out results, then recovered. At 1365 and 390 pixels the checkpoint and cash flow scenario worked without page overflow. The test reader was a stand-in. No private database, hosted deployment or live connection was tested.
+
 # Local verification — November 4, 2026
 
 ## Opening-snapshot continuation
